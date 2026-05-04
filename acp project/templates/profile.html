@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile & Vehicles - EcoRide{% endblock %}
+
+{% block content %}
+<div class="row fade-in">
+    <div class="col-12 mb-4">
+        <h2 class="display-6 fw-bold">My Profile</h2>
+        <p class="text-muted">Manage your budget and vehicles.</p>
+    </div>
+</div>
+
+<div class="row g-4 fade-in">
+    <!-- Budget Management -->
+    <div class="col-md-4">
+        <div class="card glass-card h-100">
+            <div class="card-body">
+                <h4 class="card-title mb-4">Monthly Budget</h4>
+                <form action="{{ url_for('profile') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="monthly_budget" class="form-label text-muted">Fuel Savings / Budget (₨)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-light border-secondary">₨</span>
+                            <input type="number" step="0.01" class="form-control bg-dark text-light border-secondary" id="monthly_budget" name="monthly_budget" value="{{ current_user.monthly_budget }}" required>
+                        </div>
+                        <div class="form-text text-secondary">We will alert you if your fuel costs exceed this amount.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Save Budget</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Management -->
+    <div class="col-md-8">
+        <div class="card glass-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="card-title m-0">My Vehicles</h4>
+                    <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addVehicleModal">
+                        + Add Vehicle
+                    </button>
+                </div>
+                
+                {% if vehicles %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Make & Model</th>
+                                <th>Year</th>
+                                <th>License Plate</th>
+                                <th>Fuel Type</th>
+                                <th>Efficiency</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vehicle in vehicles %}
+                            <tr>
+                                <td><strong class="text-primary">{{ vehicle.make }}</strong> {{ vehicle.model }}</td>
+                                <td>{{ vehicle.year }}</td>
+                                <td><span class="badge bg-secondary">{{ vehicle.license_plate }}</span></td>
+                                <td>{{ vehicle.fuel_type }}</td>
+                                <td>{{ vehicle.fuel_efficiency }} L/100km</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center p-4 text-muted">
+                    <p>No vehicles added yet. Add a vehicle to use carpooling features.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Vehicle Modal -->
+<div class="modal fade" id="addVehicleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content glass-card border-0">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title">Add New Vehicle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('add_vehicle') }}" method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Make</label>
+                            <input type="text" name="make" class="form-control bg-dark text-light border-secondary" placeholder="e.g. Toyota" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Model</label>
+                            <input type="text" name="model" class="form-control bg-dark text-light border-secondary" placeholder="e.g. Corolla" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Year</label>
+                            <input type="number" name="year" class="form-control bg-dark text-light border-secondary" min="1950" max="2026" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">License Plate</label>
+                            <input type="text" name="license_plate" class="form-control bg-dark text-light border-secondary" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fuel Type</label>
+                            <select name="fuel_type" class="form-select bg-dark text-light border-secondary" required>
+                                <option value="Petrol">Petrol</option>
+                                <option value="Diesel">Diesel</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="EV">EV</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Avg Efficiency (L/100km)</label>
+                            <input type="number" step="0.1" name="fuel_efficiency" class="form-control bg-dark text-light border-secondary" placeholder="e.g. 8.0" required>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success ms-2">Save Vehicle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

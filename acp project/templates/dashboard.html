@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - EcoRide{% endblock %}
+
+{% block content %}
+<div class="row fade-in">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4 fw-bold">Welcome back!</h1>
+        <p class="lead text-muted">Track your fuel consumption and manage your carpool rides.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% if budget > 0 %}
+    <div class="col-12 mb-2">
+        {% set budget_percent = (current_month_cost / budget * 100) | round(1) %}
+        <div class="card glass-card {% if current_month_cost > budget %}border-danger{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <h5 class="card-title m-0">Monthly Fuel Budget</h5>
+                    <span class="{% if current_month_cost > budget %}text-danger fw-bold{% else %}text-success{% endif %}">
+                        ₨{{ current_month_cost }} / ₨{{ budget }}
+                    </span>
+                </div>
+                <div class="progress bg-dark" style="height: 10px;">
+                    <div class="progress-bar {% if current_month_cost > budget %}bg-danger{% elif budget_percent > 80 %}bg-warning{% else %}bg-success{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ [budget_percent, 100] | min }}%;" 
+                         aria-valuenow="{{ budget_percent }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100"></div>
+                </div>
+                {% if current_month_cost > budget %}
+                <div class="mt-2 text-danger small">
+                    <i class="bi bi-exclamation-triangle-fill"></i> You have exceeded your fuel budget for this month! Consider carpooling more.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="col-md-4">
+        <div class="card glass-card h-100 hover-zoom">
+            <div class="card-body text-center">
+                <h3 class="card-title">Fuel Tracked</h3>
+                <p class="display-5 text-success">{{ total_liters }} L</p>
+                <p class="text-muted">₨{{ total_cost }} Total Lifetime Cost</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card h-100 hover-zoom">
+            <div class="card-body text-center">
+                <h3 class="card-title">Carpool Rides</h3>
+                <p class="display-5 text-primary">{{ my_rides }}</p>
+                <p class="text-muted">Offered</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card h-100 hover-zoom">
+            <div class="card-body text-center">
+                <h3 class="card-title">Total Distance</h3>
+                <p class="display-5 text-info">-- km</p>
+                <p class="text-muted">Tracked (Coming soon)</p>
+            </div>
+        </div>
+    </div>
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card glass-card p-4 fade-in">
+            <h4 class="mb-4">Fuel Consumption Analytics</h4>
+            <canvas id="fuelChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('fuelChart').getContext('2d');
+    const labels = {{ chart_labels | safe }};
+    const data = {{ chart_data | safe }};
+    
+    if (labels.length === 0) {
+        // Show empty state if no data
+        return;
+    }
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Fuel Consumption (Liters)',
+                data: data,
+                borderColor: '#4facfe',
+                backgroundColor: 'rgba(79, 172, 254, 0.2)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { labels: { color: '#e0e0e0' } }
+            },
+            scales: {
+                x: { ticks: { color: '#e0e0e0' } },
+                y: { ticks: { color: '#e0e0e0' } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

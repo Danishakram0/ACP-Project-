@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Carpooling - EcoRide{% endblock %}
+
+{% block content %}
+<div class="row fade-in">
+    <div class="col-12 mb-4">
+        <h2>Available Rides</h2>
+<div class="row mb-5">
+    <div class="col-md-5">
+        <div class="card glass-card p-4">
+            <h4>Offer a Ride</h4>
+            <form action="{{ url_for('rides') }}" method="POST">
+                <div class="mb-3">
+                    <label>Origin</label>
+                    <input type="text" name="origin" class="form-control bg-dark text-light border-secondary" required>
+                </div>
+                <div class="mb-3">
+                    <label>Destination</label>
+                    <input type="text" name="destination" class="form-control bg-dark text-light border-secondary" required>
+                </div>
+                <div class="mb-3">
+                    <label>Available Seats</label>
+                    <input type="number" name="seats" class="form-control bg-dark text-light border-secondary" required min="1">
+                </div>
+                <div class="mb-3">
+                    <label>Vehicle</label>
+                    <select name="vehicle_id" class="form-select bg-dark text-light border-secondary" required>
+                        <option value="" disabled selected>Select a vehicle</option>
+                        {% for v in my_vehicles %}
+                        <option value="{{ v.id }}">{{ v.make }} {{ v.model }} ({{ v.license_plate }})</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text text-secondary">Need to add a vehicle? Go to your <a href="{{ url_for('profile') }}" class="text-primary">Profile</a>.</div>
+                </div>
+                <button type="submit" class="btn btn-success w-100">Offer Ride</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <h4>Available Rides</h4>
+        {% if available_rides %}
+            <div class="row">
+            {% for ride in available_rides %}
+            <div class="col-md-6 mb-3">
+                <div class="card glass-card hover-zoom h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ ride.origin }} to {{ ride.destination }}</h5>
+                        <p class="card-text text-muted">{{ ride.date_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p class="badge bg-primary">{{ ride.available_seats }} seats left</p>
+                        <button class="btn btn-outline-light btn-sm w-100 mt-2">Join Ride</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">No available rides from other users.</p>
+        {% endif %}
+
+        <h4 class="mt-4">My Offered Rides</h4>
+        {% if my_rides %}
+            <ul class="list-group list-group-flush glass-card rounded">
+            {% for ride in my_rides %}
+                <li class="list-group-item bg-transparent text-light border-secondary">
+                    {{ ride.origin }} -> {{ ride.destination }} ({{ ride.available_seats }} seats)
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted">You haven't offered any rides yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
